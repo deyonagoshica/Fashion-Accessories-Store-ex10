@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fashion Accessories Store</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #fafafa; font-family: 'Poppins', sans-serif; }
+    .navbar { background: linear-gradient(90deg, #ff4da6, #ff6ec7); }
+    .navbar-brand, .nav-link, .navbar-text { color: white !important; font-weight: 500; }
+    .card { border: none; border-radius: 15px; transition: transform .3s ease, box-shadow .3s ease; }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 6px 15px rgba(0,0,0,0.1); }
+    .card img { height: 220px; object-fit: cover; border-top-left-radius: 15px; border-top-right-radius: 15px; }
+    footer { text-align: center; margin: 30px 0; color: #888; font-size: 14px; }
+    .btn-outline-primary { border-color: #ff4081; color: #ff4081; }
+    .btn-outline-primary:hover { background-color: #ff4081; color: white; }
+  </style>
+</head>
+<body>
+
+<div id="main"></div>
+
+<script>
+  // ---- LOGIN DATA ----
+  const admin = { username: "admin", password: "admin", role: "admin" };
+  const users = [{ username: "user", password: "1234", role: "user" }];
+
+  // ---- PRODUCT SETUP ----
+  let products = [
+    ...Array.from({length:10}, (_,i)=>({name:`Gold Bangle ${i+1}`, price:499+i*10, cat:"Bangle", image:`ba${i+1}.jpg`})),
+    ...Array.from({length:10}, (_,i)=>({name:`Stylish Earring ${i+1}`, price:299+i*15, cat:"Earring", image:`ea${i+1}.jpg`})),
+    ...Array.from({length:10}, (_,i)=>({name:`Elegant Necklace ${i+1}`, price:799+i*20, cat:"Necklace", image:`ni${i+1}.jpg`})),
+    ...Array.from({length:10}, (_,i)=>({name:`Floral Frock ${i+1}`, price:999+i*25, cat:"Frock", image:`f${i+1}.jpg`})),
+    ...Array.from({length:10}, (_,i)=>({name:`Trendy Top ${i+1}`, price:499+i*20, cat:"Top", image:`t${i+1}.jpg`})),
+    ...Array.from({length:10}, (_,i)=>({name:`Designer Handbag ${i+1}`, price:1299+i*30, cat:"Handbag", image:`h${i+1}.jpg`})),
+    ...Array.from({length:10}, (_,i)=>({name:`Silk Saree ${i+1}`, price:1999+i*40, cat:"Saree", image:`sa${i+1}.jpg`})),
+    ...Array.from({length:10}, (_,i)=>({name:`Men Formal Shirt ${i+1}`, price:899+i*25, cat:"Men Shirt", image:`sh${i+1}.jpg`})),
+  ];
+
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  // ---- LOGIN PAGE ----
+  function showLogin() {
+    document.getElementById("main").innerHTML = `
+      <div class='login-box card p-4 shadow mt-5 mx-auto' style='max-width:400px'>
+        <h3 class='text-center text-danger mb-3'>Fashion Store Login</h3>
+        <input type='text' id='username' class='form-control mb-2' placeholder='Username'>
+        <input type='password' id='password' class='form-control mb-3' placeholder='Password'>
+        <button class='btn btn-danger w-100' onclick='login()'>Login</button>
+      </div>`;
+  }
+
+  function login() {
+    const u = username.value.trim(), p = password.value.trim();
+    if (u === admin.username && p === admin.password) showAdminPage();
+    else if (users.some(x => x.username === u && x.password === p)) showUserPage();
+    else alert("❌ Invalid login details!");
+  }
+
+  // ======================================================
+  // ADMIN PAGE
+  // ======================================================
+  function showAdminPage() {
+    document.getElementById("main").innerHTML = `
+      <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+          <a class="navbar-brand">Admin Panel 👩‍💼</a>
+          <button class="btn btn-outline-light" onclick="logout()">Logout</button>
+        </div>
+      </nav>
+      <div class="container mt-4">
+        <h4>Add New Product</h4>
+        <div class="card p-3 mb-4 shadow-sm">
+          <input id="pname" class="form-control mb-2" placeholder="Product Name">
+          <input id="pprice" type="number" class="form-control mb-2" placeholder="Price (₹)">
+          <select id="pcat" class="form-select mb-2">
+            <option value="">Select Category</option>
+            <option>Bangle</option><option>Earring</option><option>Necklace</option>
+            <option>Frock</option><option>Top</option><option>Handbag</option>
+            <option>Saree</option><option>Men Shirt</option>
+          </select>
+          <input id="pimg" class="form-control mb-2" placeholder="Image filename (e.g. ba11.jpg)">
+          <button class="btn btn-success w-100" onclick="addProduct()">Add Product</button>
+        </div>
+        <h5>Available Products</h5>
+        <div class="row" id="adminProducts"></div>
+      </div>`;
+    renderAdminProducts();
+  }
+
+  function addProduct() {
+    const name = pname.value.trim(), price = pprice.value, cat = pcat.value, img = pimg.value.trim();
+    if (!name || !price || !cat || !img) return alert("Please fill all fields!");
+    products.push({ name, price, cat, image: img });
+    renderAdminProducts();
+    pname.value = pprice.value = pcat.value = pimg.value = "";
+  }
+
+  function renderAdminProducts() {
+    const div = document.getElementById("adminProducts");
+    div.innerHTML = products.map((p, i) => `
+      <div class="col-md-3 mb-3">
+        <div class="card shadow-sm">
+          <img src="${p.image}" class="card-img-top">
+          <div class="card-body text-center">
+            <h6>${p.name}</h6>
+            <p>${p.cat}</p>
+            <p class="text-success fw-bold">₹${p.price}</p>
+            <button class="btn btn-danger btn-sm" onclick="deleteProduct(${i})">Delete</button>
+          </div>
+        </div>
+      </div>`).join("");
+  }
+
+  function deleteProduct(i) {
+    if (confirm("Delete this product?")) {
+      products.splice(i, 1);
+      renderAdminProducts();
+    }
+  }
+
+  // ======================================================
+  // USER PAGE
+  // ======================================================
+  function showUserPage() {
+    document.getElementById("main").innerHTML = `
+      <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+          <a class="navbar-brand">💎 Fashion Accessories</a>
+          <form class="d-flex" onsubmit="event.preventDefault();searchProducts()">
+            <input class="form-control me-2" id="search" type="search" placeholder="Search products...">
+            <button class="btn btn-light">Search</button>
+          </form>
+          <div>
+            <button class="btn btn-warning me-2" onclick="viewCart()">Cart (${cart.length})</button>
+            <button class="btn btn-outline-light" onclick="logout()">Logout</button>
+          </div>
+        </div>
+      </nav>
+      <div class="container mt-4">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <button class="btn btn-outline-primary btn-sm" onclick="filterCategory('')">All</button>
+          ${["Bangle","Earring","Necklace","Frock","Top","Handbag","Saree","Men Shirt"].map(c=>`<button class="btn btn-outline-primary btn-sm" onclick="filterCategory('${c}')">${c}</button>`).join("")}
+        </div>
+        <div class="row" id="productGrid"></div>
+      </div>
+      <footer>© 2025 Fashion Accessories Store</footer>`;
+    renderProducts(products);
+  }
+
+  function renderProducts(list) {
+    const grid = document.getElementById("productGrid");
+    if (!list.length) return grid.innerHTML = `<p class="text-muted">No products found.</p>`;
+    grid.innerHTML = list.map((p, i) => `
+      <div class="col-md-3 mb-3">
+        <div class="card">
+          <img src="${p.image}" class="card-img-top">
+          <div class="card-body text-center">
+            <h6>${p.name}</h6>
+            <p>${p.cat}</p>
+            <p class="text-success fw-bold">₹${p.price}</p>
+            <button class="btn btn-dark btn-sm" onclick="addToCart(${i})">Add to Cart</button>
+          </div>
+        </div>
+      </div>`).join("");
+  }
+
+  function filterCategory(cat) {
+    renderProducts(cat ? products.filter(p => p.cat === cat) : products);
+  }
+
+  function searchProducts() {
+    const val = search.value.toLowerCase();
+    renderProducts(products.filter(p => p.name.toLowerCase().includes(val)));
+  }
+
+  // ======================================================
+  // CART & CHECKOUT
+  // ======================================================
+  function addToCart(i) {
+    cart.push(products[i]);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    alert("✅ Added to cart!");
+    showUserPage();
+  }
+
+  function viewCart() {
+    document.getElementById("main").innerHTML = `
+      <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+          <a class="navbar-brand">🛒 Your Cart</a>
+          <button class="btn btn-outline-light" onclick="showUserPage()">Back</button>
+        </div>
+      </nav>
+      <div class="container mt-4">
+        <div class="row">${cart.map((c, i) => `
+          <div class="col-md-3 mb-3">
+            <div class="card">
+              <img src="${c.image}" class="card-img-top">
+              <div class="card-body text-center">
+                <h6>${c.name}</h6>
+                <p class="text-success fw-bold">₹${c.price}</p>
+                <button class="btn btn-danger btn-sm" onclick="removeCart(${i})">Remove</button>
+              </div>
+            </div>
+          </div>`).join("")}</div>
+        <div class="text-center mt-3">
+          <button class="btn btn-success" onclick="checkout()">Proceed to Checkout</button>
+        </div>
+      </div>`;
+  }
+
+  function removeCart(i) {
+    cart.splice(i, 1);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    viewCart();
+  }
+
+  function checkout() {
+    const total = cart.reduce((a,b)=>a+Number(b.price),0);
+    document.getElementById("main").innerHTML = `
+      <div class="container mt-5" style="max-width:600px;">
+        <h2 class="text-center mb-4">🧾 Order Summary</h2>
+        <p><b>Total Items:</b> ${cart.length}</p>
+        <h4 class="text-success"><b>Total Amount:</b> ₹${total}</h4>
+        <hr>
+        <h5>🧍‍♀️ Delivery Details</h5>
+        <input id="uname" class="form-control mb-2" placeholder="Full Name">
+        <input id="uaddress" class="form-control mb-2" placeholder="Delivery Address">
+        <input id="uphone" class="form-control mb-3" placeholder="Mobile Number">
+        <h5>💳 Payment Method</h5>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="pay" id="cod" value="Cash on Delivery" checked>
+          <label class="form-check-label" for="cod">Cash on Delivery</label>
+        </div>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="radio" name="pay" id="gpay" value="GPay / UPI">
+          <label class="form-check-label" for="gpay">GPay / UPI</label>
+        </div>
+        <div class="text-center">
+          <button class="btn btn-primary w-100" onclick="confirmOrder()">Place Order</button>
+        </div>
+      </div>`;
+  }
+
+  function confirmOrder() {
+    const name = uname.value.trim(), addr = uaddress.value.trim(), phone = uphone.value.trim();
+    const payment = document.querySelector('input[name="pay"]:checked').value;
+    if (!name || !addr || !phone) return alert("⚠️ Please fill delivery details!");
+    alert(`✅ Order placed successfully!\n\n📦 Deliver to: ${addr}\n📞 Contact: ${phone}\n💰 Payment: ${payment}`);
+    cart = [];
+    localStorage.setItem("cart", JSON.stringify(cart));
+    showUserPage();
+  }
+
+  function logout() {
+    showLogin();
+  }
+
+  showLogin();
+</script>
+</body>
+</html>
